@@ -4,6 +4,7 @@ import com.bcadigital.credit.exception.ValidationException;
 import com.bcadigital.credit.model.InputData;
 import com.bcadigital.credit.model.LoanCalculation;
 import com.bcadigital.credit.service.LoanCalculationService;
+import com.bcadigital.credit.strategy.ApiInputStrategy;
 import com.bcadigital.credit.strategy.ConsoleInputStrategy;
 import com.bcadigital.credit.strategy.FileInputStrategy;
 import org.springframework.stereotype.Controller;
@@ -16,15 +17,21 @@ import static com.bcadigital.credit.util.CurrencyFormatter.formatPercentage;
 @Controller
 public class ConsoleController {
     private final MenuController menuController;
+    private final FileInputStrategy fileInputStrategy;
     private final ConsoleInputStrategy consoleInputStrategy;
+    private final ApiInputStrategy apiInputStrategy;
     private final LoanCalculationService loanCalculationService;
     private final Scanner scanner;
 
     public ConsoleController(MenuController menuController,
+                             FileInputStrategy fileInputStrategy,
                              ConsoleInputStrategy consoleInputStrategy,
+                             ApiInputStrategy apiInputStrategy,
                              LoanCalculationService loanCalculationService) {
         this.menuController = menuController;
+        this.fileInputStrategy = fileInputStrategy;
         this.consoleInputStrategy = consoleInputStrategy;
+        this.apiInputStrategy = apiInputStrategy;
         this.loanCalculationService = loanCalculationService;
         this.scanner = new Scanner(System.in);
     }
@@ -40,7 +47,7 @@ public class ConsoleController {
                     handleNewCalculation();
                     break;
                 case "2":
-//                    handleLoadFromApi();
+                    handleLoadFromApi();
                     break;
                 case "3":
 //                    handleLoadHistory();
@@ -58,6 +65,18 @@ public class ConsoleController {
         }
     }
 
+    public void processFileInput(String filePath) {
+        try {
+            fileInputStrategy.setFilePath(filePath);
+            InputData input = fileInputStrategy.getInput();
+            processCalculation(input);
+        } catch (ValidationException e) {
+            System.err.println("\n[ERROR] Validasi Gagal: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("\n[ERROR] Terjadi kesalahan saat memproses file: " + e.getMessage());
+        }
+    }
+
     private void handleNewCalculation() {
         try {
             InputData input = consoleInputStrategy.getInput();
@@ -66,6 +85,19 @@ public class ConsoleController {
             System.out.println("\n[ERROR] Validasi Gagal: " + e.getMessage());
         } catch (Exception e) {
             System.out.println("\n[ERROR] Terjadi kesalahan: " + e.getMessage());
+        }
+    }
+
+    private void handleLoadFromApi() {
+        try {
+            apiInputStrategy.setApiUrl("https://mocki.io/v1/9d186f4b-d067-401f-b016-b9016eb0e21d");
+            InputData input = apiInputStrategy.getInput();
+
+            processCalculation(input);
+        } catch (ValidationException e) {
+            System.out.println("\n[ERROR] Validasi Gagal: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("\n[ERROR] Koneksi API gagal: " + e.getMessage());
         }
     }
 
@@ -99,16 +131,5 @@ public class ConsoleController {
         });
         System.out.println("=======================================\n");
         System.out.println();
-    }
-
-    public void processFileInput(FileInputStrategy strategy) {
-        try {
-            InputData input = strategy.getInput();
-            processCalculation(input);
-        } catch (ValidationException e) {
-            System.err.println("\n[ERROR] Validasi Gagal: " + e.getMessage());
-        } catch (Exception e) {
-            System.err.println("\n[ERROR] Terjadi kesalahan saat memproses file: " + e.getMessage());
-        }
     }
 }

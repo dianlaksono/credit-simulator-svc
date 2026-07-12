@@ -27,9 +27,7 @@ public class ConsoleRunner implements CommandLineRunner {
         try {
             if (args.length > 0) {
                 String filepath = args[0];
-                FileInputStrategy strategy = new FileInputStrategy(validationService);
-                strategy.setFilePath(filepath);
-                consoleController.processFileInput(strategy);
+                consoleController.processFileInput(filepath);
                 logger.info("Mode File Input terdeteksi. Membaca file: {}", filepath);
             } else {
                 logger.info("Mode Interaktif (Console) terdeteksi.");
