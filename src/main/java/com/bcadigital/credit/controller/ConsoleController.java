@@ -5,6 +5,7 @@ import com.bcadigital.credit.model.InputData;
 import com.bcadigital.credit.model.LoanCalculation;
 import com.bcadigital.credit.service.LoanCalculationService;
 import com.bcadigital.credit.strategy.ConsoleInputStrategy;
+import com.bcadigital.credit.strategy.FileInputStrategy;
 import org.springframework.stereotype.Controller;
 
 import java.util.Scanner;
@@ -98,5 +99,16 @@ public class ConsoleController {
         });
         System.out.println("=======================================\n");
         System.out.println();
+    }
+
+    public void processFileInput(FileInputStrategy strategy) {
+        try {
+            InputData input = strategy.getInput();
+            processCalculation(input);
+        } catch (ValidationException e) {
+            System.err.println("\n[ERROR] Validasi Gagal: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("\n[ERROR] Terjadi kesalahan saat memproses file: " + e.getMessage());
+        }
     }
 }

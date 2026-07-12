@@ -26,31 +26,28 @@ public class LoanCalculationServiceImpl implements LoanCalculationService {
     }
 
     @Override
-    public LoanCalculation calculateLoan(String vehicleType, String condition, int year, long totalLoanAmount, int tenor, long downPayment) throws ValidationException {
+    public LoanCalculation calculateLoan(String vehicleType, String condition, int year, double totalLoanAmount, int tenor, double downPayment) throws ValidationException {
         logger.info("Starting loan calculation for {} {}", vehicleType, condition);
         return calculateMonthlyInstallmentAndInterestRate(vehicleType, condition, year, totalLoanAmount, tenor, downPayment);
     }
 
-    private LoanCalculation calculateMonthlyInstallmentAndInterestRate(String vehicleType, String condition, int year, long totalLoanAmount, int tenor, long downPayment) throws ValidationException {
+    private LoanCalculation calculateMonthlyInstallmentAndInterestRate(String vehicleType, String condition, int year, double totalLoanAmount, int tenor, double downPayment) throws ValidationException {
         List<LoanCalculationDetail> loanCalculationDetailList = new ArrayList<>();
 
         InterestRateCalculator calculator = factory.createCalculator(vehicleType);
 
         double baseInterestRate = calculator.getBaseInterestRate();
         double finalInterestRate = baseInterestRate;
-        double remainingPrincipalLoan = (double) (totalLoanAmount - downPayment);
+        double remainingPrincipalLoan = (totalLoanAmount - downPayment);
         double remainingPrincipalLoanAfterInterest;
         double yearlyInstallment;
         double monthlyInstallment;
 
         for (int i = 0; i < tenor; i++) {
             finalInterestRate = calculator.calculateInterestRate(i, finalInterestRate);
-
-            remainingPrincipalLoanAfterInterest = remainingPrincipalLoan + (remainingPrincipalLoan * finalInterestRate);
-
-            int remainingYears = tenor - i;
-            yearlyInstallment = remainingPrincipalLoanAfterInterest / remainingYears;
-            monthlyInstallment = yearlyInstallment / 12;
+            remainingPrincipalLoanAfterInterest = calculateRemainingPrincipalLoanAfterInterest(remainingPrincipalLoan, finalInterestRate);
+            monthlyInstallment = calculateMonthlyInstallment(remainingPrincipalLoanAfterInterest, tenor, i);
+            yearlyInstallment = calculateYearlyInstallment(monthlyInstallment);
 
             loanCalculationDetailList.add(new LoanCalculationDetail(
                     i + 1,
@@ -67,5 +64,18 @@ public class LoanCalculationServiceImpl implements LoanCalculationService {
         Vehicle vehicle = new Vehicle(vehicleType, condition, year);
 
         return new LoanCalculation(vehicle, totalLoanAmount, downPayment, tenor, loanCalculationDetailList);
+    }
+
+    private double calculateRemainingPrincipalLoanAfterInterest(double remainingPrincipalLoan, double finalInterestRate) {
+        return (remainingPrincipalLoan * finalInterestRate/100) + remainingPrincipalLoan;
+    }
+
+    private double calculateMonthlyInstallment(double remainingPrincipalLoanAfterInterest, int tenor, int year) {
+        int remainingMonths = (12 * tenor) - (12 * year);
+        return remainingPrincipalLoanAfterInterest / remainingMonths;
+    }
+
+    private double calculateYearlyInstallment(double monthlyInstallment) {
+        return monthlyInstallment * 12;
     }
 }

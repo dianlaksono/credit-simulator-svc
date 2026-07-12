@@ -62,7 +62,7 @@ public class ValidationServiceImpl implements ValidationService {
     }
 
     @Override
-    public void validateLoanAmount(long amount) throws ValidationException {
+    public void validateLoanAmount(double amount) throws ValidationException {
         if (amount <= 0) {
             throw new ValidationException("Loan amount must be greater than 0");
         }
@@ -87,7 +87,7 @@ public class ValidationServiceImpl implements ValidationService {
 
     @Override
     public void validateDownPayment(String vehicleType, String condition,
-                                    long loanAmount, long downPayment)
+                                    double loanAmount, double downPayment)
             throws ValidationException {
         if (downPayment < 0) {
             throw new ValidationException("Down payment cannot be negative");
@@ -114,7 +114,7 @@ public class ValidationServiceImpl implements ValidationService {
 
     @Override
     public void validateAllInputs(String vehicleType, String condition, int year,
-                                  long loanAmount, int tenor, long downPayment)
+                                  double loanAmount, int tenor, double downPayment)
             throws ValidationException {
         validateVehicleType(vehicleType);
         validateVehicleYear(condition, year);

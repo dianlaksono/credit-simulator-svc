@@ -4,11 +4,11 @@ public class InputData {
     private String vehicleType;
     private String condition;
     private int year;
-    private long totalLoanAmount;
+    private double totalLoanAmount;
     private int loanTenure;
-    private long downPayment;
+    private double downPayment;
 
-    public InputData(String vehicleType, String condition, int year, long totalLoanAmount, int loanTenure, long downPayment) {
+    public InputData(String vehicleType, String condition, int year, double totalLoanAmount, int loanTenure, double downPayment) {
         this.vehicleType = vehicleType;
         this.condition = condition;
         this.year = year;
@@ -41,11 +41,11 @@ public class InputData {
         this.year = year;
     }
 
-    public long getTotalLoanAmount() {
+    public double getTotalLoanAmount() {
         return totalLoanAmount;
     }
 
-    public void setTotalLoanAmount(long totalLoanAmount) {
+    public void setTotalLoanAmount(double totalLoanAmount) {
         this.totalLoanAmount = totalLoanAmount;
     }
 
@@ -57,11 +57,11 @@ public class InputData {
         this.loanTenure = loanTenure;
     }
 
-    public long getDownPayment() {
+    public double getDownPayment() {
         return downPayment;
     }
 
-    public void setDownPayment(long downPayment) {
+    public void setDownPayment(double downPayment) {
         this.downPayment = downPayment;
     }
 }
