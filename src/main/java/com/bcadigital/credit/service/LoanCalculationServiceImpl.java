@@ -5,6 +5,7 @@ import com.bcadigital.credit.factory.InterestRateCalculator;
 import com.bcadigital.credit.factory.InterestRateCalculatorFactory;
 import com.bcadigital.credit.model.LoanCalculation;
 import com.bcadigital.credit.model.LoanCalculationDetail;
+import com.bcadigital.credit.model.LoanCalculationHistory;
 import com.bcadigital.credit.model.Vehicle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,17 +13,17 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class LoanCalculationServiceImpl implements LoanCalculationService {
     private static final Logger logger = LoggerFactory.getLogger(LoanCalculationServiceImpl.class);
-
-    private final ValidationService validationService;
     private final InterestRateCalculatorFactory factory;
+    private int sheetNumber;
 
-    public LoanCalculationServiceImpl(ValidationService validationService, InterestRateCalculatorFactory factory) {
-        this.validationService = validationService;
-        this.factory = factory;
+    public LoanCalculationServiceImpl() {
+        this.factory = new InterestRateCalculatorFactory();
+        this.sheetNumber = 1;
     }
 
     @Override
@@ -77,5 +78,11 @@ public class LoanCalculationServiceImpl implements LoanCalculationService {
 
     private double calculateYearlyInstallment(double monthlyInstallment) {
         return monthlyInstallment * 12;
+    }
+
+    @Override
+    public void saveLoanCalculationHistory(Map<Integer, LoanCalculationHistory> loanHistoryMap, LoanCalculation result, String sheetName) {
+        loanHistoryMap.put(sheetNumber, new LoanCalculationHistory(sheetName, result));
+        sheetNumber++;
     }
 }

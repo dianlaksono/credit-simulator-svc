@@ -3,12 +3,15 @@ package com.bcadigital.credit.controller;
 import com.bcadigital.credit.exception.ValidationException;
 import com.bcadigital.credit.model.InputData;
 import com.bcadigital.credit.model.LoanCalculation;
+import com.bcadigital.credit.model.LoanCalculationHistory;
 import com.bcadigital.credit.service.LoanCalculationService;
 import com.bcadigital.credit.strategy.ApiInputStrategy;
 import com.bcadigital.credit.strategy.ConsoleInputStrategy;
 import com.bcadigital.credit.strategy.FileInputStrategy;
 import org.springframework.stereotype.Controller;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 import static com.bcadigital.credit.util.CurrencyFormatter.formatCurrency;
@@ -22,6 +25,8 @@ public class ConsoleController {
     private final ApiInputStrategy apiInputStrategy;
     private final LoanCalculationService loanCalculationService;
     private final Scanner scanner;
+    private Map<Integer, LoanCalculationHistory> loanHistoryMap;
+
 
     public ConsoleController(MenuController menuController,
                              FileInputStrategy fileInputStrategy,
@@ -34,6 +39,7 @@ public class ConsoleController {
         this.apiInputStrategy = apiInputStrategy;
         this.loanCalculationService = loanCalculationService;
         this.scanner = new Scanner(System.in);
+        this.loanHistoryMap = new HashMap<>();
     }
 
     public void startInteractiveMode() {
@@ -50,7 +56,7 @@ public class ConsoleController {
                     handleLoadFromApi();
                     break;
                 case "3":
-//                    handleLoadHistory();
+                    handleLoadHistory(loanHistoryMap);
                     break;
                 case "4":
                     menuController.displayCommands();
@@ -101,6 +107,27 @@ public class ConsoleController {
         }
     }
 
+    private void handleLoadHistory(Map<Integer, LoanCalculationHistory> loanHistoryMap) {
+        if(!loanHistoryMap.isEmpty()){
+            getListLoanCalulationHistoryData(loanHistoryMap);
+        }
+    }
+
+    private void getListLoanCalulationHistoryData(Map<Integer, LoanCalculationHistory> loanHistoryMap) {
+        System.out.println("===== Daftar Data Riwayat Simulasi Perhitungan Pinjaman =====");
+        for (int key : loanHistoryMap.keySet()) {
+            System.out.println(key + ". " + loanHistoryMap.get(key).getSheetName());
+        }
+
+        System.out.print("Masukkan nomor data riwayat simulasi perhitungan yang ingin anda lihat : ");
+        int sheetNumber = scanner.nextInt();
+        scanner.nextLine();
+
+        if (loanHistoryMap.containsKey(sheetNumber)) {
+            displayResult(loanHistoryMap.get(sheetNumber).getData());
+        }
+    }
+
     private void processCalculation(InputData input) throws ValidationException {
         LoanCalculation result = loanCalculationService.calculateLoan(
                 input.getVehicleType(),
@@ -111,6 +138,12 @@ public class ConsoleController {
                 input.getDownPayment()
         );
         displayResult(result);
+
+        Boolean isSaved = getConfirmationSaveLoanCalculationHistory();
+        if (isSaved){
+            String sheetName = getSheetLoanHistory();
+            loanCalculationService.saveLoanCalculationHistory(loanHistoryMap, result, sheetName);
+        }
     }
 
     private void displayResult(LoanCalculation calc) {
@@ -130,6 +163,21 @@ public class ConsoleController {
             System.out.printf("Pembayaran cicilan perbulan        : %s\n", formatCurrency(data.getMonthlyInstallmentAmt()));
         });
         System.out.println("=======================================\n");
-        System.out.println();
+    }
+
+    private Boolean getConfirmationSaveLoanCalculationHistory() {
+        System.out.println("\nApakah anda ingin menyimpan riwayat simulasi perhitungan pinjaman ? ");
+        System.out.print("Masukkan pilihan anda (1. Simpan / 2. Tidak) : ");
+        int userConfirmation = scanner.nextInt();
+        scanner.nextLine();
+
+        return userConfirmation == 1 ? true : false;
+    }
+
+    private String getSheetLoanHistory() {
+        System.out.print("Masukkan nama sheet untuk menyimpan data riwayat simulasi perhitungan pinjaman : ");
+        String sheetName = scanner.nextLine();
+
+        return sheetName;
     }
 }
