@@ -7,7 +7,7 @@ import java.time.LocalDate;
 
 @Service
 public class ValidationServiceImpl implements ValidationService {
-    private static final long MAX_LOAN_AMOUNT = 1_000_000_000L;
+    private static final double MAX_LOAN_AMOUNT = 1000000000;
     private static final int MIN_YEAR = 1990;
     private static final int MAX_TENOR = 6;
     private static final int MIN_TENOR = 1;
@@ -69,7 +69,7 @@ public class ValidationServiceImpl implements ValidationService {
 
         if (amount > MAX_LOAN_AMOUNT) {
             throw new ValidationException(
-                    String.format("Loan amount cannot exceed %,d, got: %,d",
+                    String.format("Loan amount cannot exceed %,f, got: %,f",
                             MAX_LOAN_AMOUNT, amount)
             );
         }
@@ -106,8 +106,8 @@ public class ValidationServiceImpl implements ValidationService {
         if (downPayment < requiredAmount) {
             throw new ValidationException(
                     String.format(
-                            "Down payment must be at least %.0f%% (%,d) for %s vehicle, got: %,d",
-                            minPercentage * 100, (long)requiredAmount, condition, downPayment)
+                            "Down payment must be at least %.0f%% (%,f) for %s vehicle, got: %,f",
+                            minPercentage * 100, requiredAmount, condition, downPayment)
             );
         }
     }
