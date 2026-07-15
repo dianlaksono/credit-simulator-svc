@@ -8,6 +8,7 @@ import com.bcadigital.credit.service.LoanCalculationService;
 import com.bcadigital.credit.strategy.ApiInputStrategy;
 import com.bcadigital.credit.strategy.ConsoleInputStrategy;
 import com.bcadigital.credit.strategy.FileInputStrategy;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
 import java.util.HashMap;
@@ -19,28 +20,19 @@ import static com.bcadigital.credit.util.CurrencyFormatter.formatPercentage;
 
 @Controller
 public class ConsoleController {
-    private final MenuController menuController;
-    private final FileInputStrategy fileInputStrategy;
-    private final ConsoleInputStrategy consoleInputStrategy;
-    private final ApiInputStrategy apiInputStrategy;
-    private final LoanCalculationService loanCalculationService;
-    private final Scanner scanner;
-    private Map<Integer, LoanCalculationHistory> loanHistoryMap;
+    @Autowired
+    private MenuController menuController;
+    @Autowired
+    private FileInputStrategy fileInputStrategy;
+    @Autowired
+    private ConsoleInputStrategy consoleInputStrategy;
+    @Autowired
+    private ApiInputStrategy apiInputStrategy;
+    @Autowired
+    private LoanCalculationService loanCalculationService;
 
-
-    public ConsoleController(MenuController menuController,
-                             FileInputStrategy fileInputStrategy,
-                             ConsoleInputStrategy consoleInputStrategy,
-                             ApiInputStrategy apiInputStrategy,
-                             LoanCalculationService loanCalculationService) {
-        this.menuController = menuController;
-        this.fileInputStrategy = fileInputStrategy;
-        this.consoleInputStrategy = consoleInputStrategy;
-        this.apiInputStrategy = apiInputStrategy;
-        this.loanCalculationService = loanCalculationService;
-        this.scanner = new Scanner(System.in);
-        this.loanHistoryMap = new HashMap<>();
-    }
+    private final Scanner scanner = new Scanner(System.in);
+    private Map<Integer, LoanCalculationHistory> loanHistoryMap = new HashMap<>();
 
     public void startInteractiveMode() {
         boolean running = true;

@@ -3,19 +3,17 @@ package com.bcadigital.credit.strategy;
 import com.bcadigital.credit.exception.ValidationException;
 import com.bcadigital.credit.model.InputData;
 import com.bcadigital.credit.service.ValidationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
 
 @Component
 public class ConsoleInputStrategy implements InputStrategy {
-    private final Scanner scanner;
-    private final ValidationService validationService;
+    private final Scanner scanner =new Scanner(System.in);
 
-    public ConsoleInputStrategy(ValidationService validationService) {
-        this.scanner = new Scanner(System.in);
-        this.validationService = validationService;
-    }
+    @Autowired
+    private ValidationService validationService;
 
     @Override
     public InputData getInput() throws ValidationException {

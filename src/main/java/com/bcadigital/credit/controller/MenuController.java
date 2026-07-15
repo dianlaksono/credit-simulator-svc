@@ -11,7 +11,7 @@ public class MenuController {
         System.out.println("Silakan pilih menu berikut:");
         System.out.println("1. Calculate new loan (Hitung Simulasi)");
         System.out.println("2. Load existing calculation from API");
-        System.out.println("3. Load existing calculation from Hostory");
+        System.out.println("3. Load existing calculation from History");
         System.out.println("4. Show all commands (Bantuan/Panduan)");
         System.out.println("5. Exit application (Keluar)");
         System.out.println("=======================================");
