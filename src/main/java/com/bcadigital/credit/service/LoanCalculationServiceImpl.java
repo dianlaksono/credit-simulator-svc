@@ -9,6 +9,7 @@ import com.bcadigital.credit.model.LoanCalculationHistory;
 import com.bcadigital.credit.model.Vehicle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -18,13 +19,10 @@ import java.util.Map;
 @Service
 public class LoanCalculationServiceImpl implements LoanCalculationService {
     private static final Logger logger = LoggerFactory.getLogger(LoanCalculationServiceImpl.class);
-    private final InterestRateCalculatorFactory factory;
-    private int sheetNumber;
+    private int sheetNumber = 1;
 
-    public LoanCalculationServiceImpl() {
-        this.factory = new InterestRateCalculatorFactory();
-        this.sheetNumber = 1;
-    }
+    @Autowired
+    private InterestRateCalculatorFactory factory;
 
     @Override
     public LoanCalculation calculateLoan(String vehicleType, String condition, int year, double totalLoanAmount, int tenor, double downPayment) throws ValidationException {

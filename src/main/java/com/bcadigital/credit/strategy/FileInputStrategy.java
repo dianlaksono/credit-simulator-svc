@@ -3,6 +3,7 @@ package com.bcadigital.credit.strategy;
 import com.bcadigital.credit.exception.ValidationException;
 import com.bcadigital.credit.model.InputData;
 import com.bcadigital.credit.service.ValidationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
@@ -12,11 +13,9 @@ import java.util.Scanner;
 @Component
 public class FileInputStrategy implements InputStrategy {
     private String filePath;
-    private final ValidationService validationService;
 
-    public FileInputStrategy(ValidationService validationService) {
-        this.validationService = validationService;
-    }
+    @Autowired
+    private ValidationService validationService;
 
     public void setFilePath(String filePath) {
         this.filePath = filePath;
