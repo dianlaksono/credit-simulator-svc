@@ -3,6 +3,7 @@ package com.bcadigital.credit.strategy;
 import com.bcadigital.credit.exception.ValidationException;
 import com.bcadigital.credit.model.InputData;
 import com.bcadigital.credit.service.ValidationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
@@ -13,11 +14,9 @@ import java.net.URL;
 @Component
 public class ApiInputStrategy implements InputStrategy{
     private String apiUrl;
-    private final ValidationService validationService;
 
-    public ApiInputStrategy(ValidationService validationService) {
-        this.validationService = validationService;
-    }
+    @Autowired
+    private ValidationService validationService;
 
     public void setApiUrl(String apiUrl) {
         this.apiUrl = apiUrl;

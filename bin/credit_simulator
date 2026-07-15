@@ -1,1 +1,1 @@
-java -cp target/classes com.bcadigital.credit.CreditSimulatorSvcApplication
+java -cp target/credit-simulator.jar "$@"
